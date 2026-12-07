@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Google Projects Review</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --panel: #fffdf9;
+      --ink: #1c1a17;
+      --muted: #5c574e;
+      --line: #ddd6c8;
+      --accent: #0f5c4c;
+      --accent-soft: #e4f2ee;
+      --warn: #8a3b12;
+      --sidebar-w: 240px;
+      --ok: #1b6b3a;
+      --bad: #9b2c2c;
+      --shadow: 0 1px 0 rgba(28, 26, 23, 0.06);
+      --radius: 10px;
+      --font: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "Cascadia Mono", "Consolas", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #efe8d8 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #dfece7 0%, transparent 50%),
+        var(--bg);
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .toc {
+      height: 100%;
+      overflow: auto;
+      padding: 1.25rem 1rem 2rem;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 253, 249, 0.96);
+    }
+
+    .toc h1 {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+      font-weight: 650;
+    }
+
+    .toc nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .toc button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      text-decoration: none;
+      color: var(--ink);
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toc button:hover,
+    .toc button.active {
+      background: var(--accent-soft);
+      border-color: #b7d8ce;
+      color: var(--accent);
+    }
+
+    .toc .toc-note {
+      margin-top: 1.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      padding: 0 0.35rem;
+    }
+
+    .main {
+      height: 100%;
+      overflow: auto;
+      padding: 1.5rem 1.75rem 2.5rem;
+    }
+
+    .main-inner {
+      max-width: 1100px;
+    }
+
+    /* TOC pages: only one visible at a time */
+    .page {
+      display: none;
+    }
+
+    .page.is-active {
+      display: block;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0 0 0.6rem;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p { margin: 0.4rem 0; color: var(--muted); }
+    .hero strong { color: var(--ink); }
+
+    .legend {
+      display: inline-flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+    }
+
+    .product {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .product-head {
+      padding: 1rem 1.2rem 0.85rem;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff 0%, #faf7f1 100%);
+    }
+
+    .product-head h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      letter-spacing: -0.02em;
+    }
+
+    .product-head .sub {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .product-head .skip {
+      margin-top: 0.55rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      background: #fff4e8;
+      color: var(--warn);
+      font-size: 0.86rem;
+      border: 1px solid #f0d2b0;
+    }
+
+    .accordion details {
+      border-top: 1px solid var(--line);
+    }
+
+    .accordion details:first-child { border-top: none; }
+
+    .accordion summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 0.85rem 1.15rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      user-select: none;
+      background: #fcfbf8;
+    }
+
+    .accordion summary::-webkit-details-marker { display: none; }
+
+    .accordion summary::after {
+      content: "▸";
+      color: var(--muted);
+      transition: transform 0.15s ease;
+      font-size: 0.85rem;
+    }
+
+    .accordion details[open] > summary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .accordion details[open] > summary::after {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .panel-body {
+      padding: 0.85rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .half {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .half h3 {
+      margin: 0;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #f3efe6;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .half .inner {
+      padding: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.5rem;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th { background: #f3efe6; font-weight: 650; }
+
+    .mark-ok { color: var(--ok); font-weight: 700; }
+    .mark-bad { color: var(--bad); font-weight: 700; }
+
+    ul { margin: 0.25rem 0 0.25rem 1.1rem; padding: 0; }
+    li { margin: 0.25rem 0; }
+
+    .diagram {
+      margin: 0.5rem 0 1rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem;
+      overflow: auto;
+      text-align: center;
+    }
+
+    .diagram img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
+
+    .summary-wrap { overflow-x: auto; }
+
+    .bottom-line {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+
+
+    .demo-links {
+      margin: 0 0 0.75rem;
+      font-size: 0.92rem;
+    }
+    .demo-links a { font-weight: 650; }
+
+    .demo-embed {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #111;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .demo-embed iframe,
+    .demo-embed video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    .demo-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      align-items: stretch;
+    }
+    .demo-pane {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .demo-pane .pane-label {
+      margin: 0;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: #f3efe6;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .demo-pane .media-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #111;
+      flex: 1;
+    }
+    .demo-pane .media-stage video,
+    .demo-pane .media-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      border: 0;
+    }
+    .slide-nav {
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-top: 1px solid var(--line);
+      background: #fcfbf8;
+    }
+    .slide-nav button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+    }
+    .slide-nav button:hover { border-color: var(--accent); color: var(--accent); }
+
+    .demo-ext-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 1.25rem;
+      text-align: center;
+      color: #eee;
+      background: linear-gradient(160deg, #1a1a1a, #2c3340);
+    }
+    .demo-ext-panel p { margin: 0; max-width: 22rem; font-size: 0.92rem; }
+    .demo-cta {
+      display: inline-block;
+      margin-top: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff !important;
+      text-decoration: none;
+      font-weight: 650;
+    }
+
+    .demo-local {
+      margin: 0.65rem 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: 100dvh;
+      }
+      .toc {
+        height: auto;
+        max-height: 38vh;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .toc nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .toc button { width: auto; }
+      .row-2 { grid-template-columns: 1fr; }
+      .demo-split { grid-template-columns: 1fr; }
+      .main { padding: 1rem; }
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; }
+      .layout { display: block; height: auto; }
+      .toc { display: none; }
+      .page { display: block !important; break-after: page; }
+      .main { overflow: visible; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="toc">
+      <h1>Products</h1>
+      <nav id="toc-nav">
+        <button type="button" data-page="overview" class="active">Overview</button>
+        <button type="button" data-page="scenecraft">SceneCraft</button>
+        <button type="button" data-page="genie-4">Genie 4</button>
+        <button type="button" data-page="project-genie">Project Genie</button>
+        <button type="button" data-page="pillowfort">Pillowfort</button>
+        <button type="button" data-page="google-shopping">Google Shopping</button>
+        <button type="button" data-page="summary">Summary</button>
+      </nav>
+      <p class="toc-note">Click a name to switch pages. On each page, click section titles to expand details.</p>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner">
+      <section class="hero page is-active" id="overview" data-page="overview">
+        <h1>Google Projects Review</h1>
+        <p>Scope: <strong>SceneCraft</strong>, <strong>Genie 4</strong>, <strong>Project Genie</strong>, <strong>Pillowfort</strong>, and <strong>Google Shopping</strong> (3D product views).</p>
+        <p><strong>brand-ai target (fit lens):</strong> ingest <strong>our existing 3D models</strong> (or faithful renders of them) plus <strong>verb-driven</strong> object and camera motion, and produce video in which <strong>product identity and motion stay consistent</strong> across shots. None of these Google offerings is a drop-in fit for that loop today; the limitations below are judged against that bar.</p>
+        <div class="legend">
+          <span><span class="mark-ok">✅</span> supported / applicable</span>
+          <span><span class="mark-bad">❌</span> not supported / not applicable</span>
+        </div>
+      </section>
+
+      <!-- SceneCraft -->
+      <article class="product page" id="scenecraft" data-page="scenecraft">
+        <header class="product-head">
+          <h2>SceneCraft</h2>
+          <p class="sub">Google Research / Caltech (Fathi et al.); arXiv:2403.01248 — an LLM agent, not a consumer app.</p>
+        </header>
+        <div class="accordion">
+
+          <details open>
+            <summary>Demo</summary>
+            <div class="panel-body">
+              <p class="demo-links">
+                <a href="https://slideslive.com/39021983/scenecraft-an-llm-agent-for-synthesizing-3d-scene-as-blender-code" target="_blank" rel="noopener">Open on SlidesLive</a>
+                · <a href="https://arxiv.org/abs/2403.01248" target="_blank" rel="noopener">arXiv:2403.01248</a>
+              </p>
+              <div class="demo-split" id="sc-demo">
+                <div class="demo-pane">
+                  <div class="pane-label"><span>Talk</span></div>
+                  <div class="media-stage demo-ext-panel">
+                    <p><strong>ICML 2024 oral</strong></p>
+                    <p>Watch the talk and synced slides on SlidesLive (external).</p>
+                    <p><a class="demo-cta" href="https://slideslive.com/39021983/scenecraft-an-llm-agent-for-synthesizing-3d-scene-as-blender-code" target="_blank" rel="noopener">Open SlidesLive</a></p>
+                  </div>
+                </div>
+                <div class="demo-pane">
+                  <div class="pane-label"><span>Slides</span><span id="sc-slide-idx">1 / 23</span></div>
+                  <div class="media-stage" id="sc-slide-stage">
+                    <img id="sc-slide-img" alt="SceneCraft slide" src="slides/01_51H5ue3p9px7SXkI.png" />
+                  </div>
+                  <div class="slide-nav">
+                    <button type="button" id="sc-prev">Prev</button>
+                    <button type="button" id="sc-next">Next</button>
+                  </div>
+                </div>
+              </div>
+              <p class="demo-local">Slide stills are packaged with this page; the talk video is external (SlidesLive) — not hosted in the repo.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Input &amp; Output</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Input (type &amp; quantity)</h3>
+                  <div class="inner">
+                    <table>
+                      <thead><tr><th></th><th>Type</th><th>Quantity / notes</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mark-ok">✅</td><td><strong>Text</strong></td><td>One natural-language scene description (optionally split into multiple sub-scenes).</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Retrieved 3D assets (library)</strong></td><td>The agent <strong>lists</strong> needed objects and <strong>CLIP-retrieves</strong> them from an online library (e.g. TurboSquid) — typically <strong>tens to ~100</strong> assets in a complex scene.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Our / user-supplied 3D models</strong></td><td>Not accepted as controlled mesh ingest.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Product images / renders (as brand refs)</strong></td><td>Not primary inputs; the inner loop only uses its own Blender renders for critique.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Video</strong></td><td>Not an input modality.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Verbs / motion scripts / camera paths</strong></td><td>Not supported; the layout is static.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Output</h3>
+                  <div class="inner">
+                    <ul>
+                      <li><strong>Blender-executable Python</strong> and a <strong>static</strong> multi-asset 3D layout (position, orientation, scale).</li>
+                      <li>A spatially coherent scene that satisfies relations such as proximity, alignment, parallelism, and stacking.</li>
+                      <li>Optional research use: a rendered scene as an <strong>intermediate control signal</strong> for a separate video model (e.g. Sintel-style experiments) — still not verb-authored product video.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Feature &amp; Usage</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Feature</h3>
+                  <div class="inner">
+                    <p>Turns a text brief into a <strong>studio-like layout</strong>: scene graph → numerical spatial constraints → solver → Blender render → multimodal critique → iterate. An outer loop builds a reusable <strong>constraint skill library</strong>. The strength is <strong>how objects sit relative to one another</strong>, not generating new product meshes or animation.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Usage</h3>
+                  <div class="inner">
+                    <p>The user enters a natural-language scene description (for example, “a lamp on a desk next to a laptop”). The agent lists the needed objects, pulls matching assets from an online 3D marketplace (<strong>note:</strong> models are downloaded from the library, not taken from user uploads), and builds spatial relations — what sits near what, what faces what, what stacks on what. A solver turns those relations into concrete positions, scales, and orientations, then emits Blender-ready Python and a static multi-asset layout. After rendering, the system visually checks the scene against the text and may revise constraints for another pass (drawing on accumulated skills). The result is a coherent static 3D layout (plus optional research renders) — <strong>not animated product video</strong>.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Workflow &amp; nodes</summary>
+            <div class="panel-body">
+              <p><strong>Dual-loop</strong> design: the <strong>inner loop</strong> refines one scene; the <strong>outer loop</strong> consolidates constraint skills across a batch of queries into a reusable library.</p>
+              <div class="diagram">
+                <img src="assets/SceneCraft_dual_loop.svg" alt="SceneCraft dual-loop workflow" />
+              </div>
+              <h4 style="margin:0 0 0.5rem;font-size:0.95rem;">Node descriptions</h4>
+              <table>
+                <thead><tr><th>Node</th><th>What it does</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>1. Asset retrieval</strong></td><td>The LLM proposes asset names and descriptions; CLIP retrieves by text, then ranks candidate renders by image–text match. Assets come from a library — <strong>generally no on-the-fly modeling</strong>.</td></tr>
+                  <tr><td><strong>2. Sub-scene decomposition</strong></td><td>Splits the full query into ordered sub-scenes (title, asset subset, sub-description) for stepwise assembly.</td></tr>
+                  <tr><td><strong>3. Scene graph (Planner)</strong></td><td>Builds a bipartite relation graph: asset nodes + relation nodes (proximity, alignment, parallelism, …) + edges. This intermediate abstraction means the LLM need not guess every coordinate directly.</td></tr>
+                  <tr><td><strong>4. Script &amp; constraints (Coder)</strong></td><td>Reuses scoring functions from the skill library; writes Python to load and group assets and emit numerical constraints; predicts per-relation arguments (e.g. distance).</td></tr>
+                  <tr><td><strong>5. Layout solve</strong></td><td>Maximizes the sum of relation scores to obtain each asset’s layout L(a<sub>i</sub>).</td></tr>
+                  <tr><td><strong>6. Blender render</strong></td><td>Professional DCC render pipeline — <strong>not</strong> a video foundation model synthesizing the frame.</td></tr>
+                  <tr><td><strong>7. Visual review (inner loop)</strong></td><td>Compares render vs text for missing relations, common-sense violations, or bad function semantics; updates edges, functions, or args and re-solves (multi-round).</td></tr>
+                  <tr><td><strong>8. Library learning (outer loop)</strong></td><td>Aggregates improved F<sub>r</sub> across queries, extracts consensus implementations into the global library; non-parametric code updates (no LLM backprop).</td></tr>
+                </tbody>
+              </table>
+              <p class="note"><strong>Spatial relations covered:</strong> static layout (where / facing / size). Dynamic motion, if needed, belongs to downstream video models — not SceneCraft’s relation graph itself.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Limitations vs brand-ai</summary>
+            <div class="panel-body">
+              <ul>
+                <li><strong>No native ingest of our 3D models</strong> — marketplace retrieval leaves SKU geometry and materials uncontrollable.</li>
+                <li><strong>Static layout only</strong> — no verb, timeline, or camera path as a first-class input; does not drive object or lens motion.</li>
+                <li><strong>Does not speak our verb language</strong> — swapping in our assets after the fact can reuse a layout as a <strong>start frame</strong>, but does <strong>not</strong> deliver verb-conditioned, identity-consistent motion video.</li>
+                <li><strong>No video synthesis</strong> — photoreal product fidelity and cross-shot consistency sit outside the method; any video step uses a <strong>different</strong> model that does not read our verbs.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- Genie 4 -->
+      <article class="product page" id="genie-4" data-page="genie-4">
+        <header class="product-head">
+          <h2>Genie 4</h2>
+          <p class="sub">DeepMind real-time world model (research preview, Oct 2026 per internal brief).</p>
+        </header>
+        <div class="accordion">
+
+          <details open>
+            <summary>Demo</summary>
+            <div class="panel-body">
+              <p class="demo-links">
+                <a href="https://www.youtube.com/watch?v=sFfPkUJd_Jk" target="_blank" rel="noopener">Watch on YouTube</a>
+                · <a href="https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/" target="_blank" rel="noopener">DeepMind blog</a>
+              </p>
+              <div class="demo-embed">
+                <iframe src="https://www.youtube.com/embed/sFfPkUJd_Jk" title="Genie 4 demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <p class="demo-local">Also on DeepMind CDN: <a href="https://storage.googleapis.com/gdm-deepmind-com-prod-public/media/oX8UlJqT5rf4-RKV/genie4__demo__island-piano-duet__UI-no-disclaimer__16x9__261027.webm" target="_blank" rel="noopener">island piano WebM</a></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Input &amp; Output</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Input (type &amp; quantity)</h3>
+                  <div class="inner">
+                    <table>
+                      <thead><tr><th></th><th>Type</th><th>Quantity / notes</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mark-ok">✅</td><td><strong>Text</strong></td><td>Prompt to spawn or steer the world; can steer <strong>while</strong> the session runs.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Image (seed)</strong></td><td>Can seed exploration in related Genie-class flows; not a quantified multi-ref batch like Omni/Seedance.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>User real-time interaction</strong></td><td>Continuous navigation and control — the primary “motion” channel.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Our / user-supplied 3D models</strong></td><td>Not supported as structured inputs.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Video</strong></td><td>Not a reference-batch input for this product.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Verbs / motion scripts / camera paths</strong></td><td>No verb API; motion is live play, not scripted takes.</td></tr>
+                      </tbody>
+                    </table>
+                    <p class="note">Exact public caps on concurrent reference images are not the product’s focus; the interaction model is <strong>prompt + live control</strong>, not a multi-ref media batch like Seedance or Omni.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Output</h3>
+                  <div class="inner">
+                    <ul>
+                      <li>A <strong>real-time navigable world</strong> (not a fixed edited clip), with <strong>native audio</strong>.</li>
+                      <li>Scene consistency on the order of <strong>~2 minutes</strong> (about 2× Genie 3, per brief).</li>
+                      <li>Access path: trusted testers → intended Project Genie (Ultra) and early Gemini API / AI Studio.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Feature &amp; Usage</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Feature</h3>
+                  <div class="inner">
+                    <p><strong>Interactive world simulation:</strong> explore a generated environment with stronger physics and characters than Genie 3, optionally steered by text mid-session. Aimed at playable, explorable experiences — not ecommerce video synthesis pipelines.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Usage</h3>
+                  <div class="inner">
+                    <p>The user starts a session with a text prompt (and optionally a seed image) to spawn a world. Once inside, they navigate and act in real time; motion mainly follows continuous live control and new prompts. Creatures, NPCs, or vehicles may move on their own, much like a video game. The model keeps synthesizing what the user sees and hears as they move. The result is a short navigable interactive world with native audio (roughly ~2 minutes of consistency) — not a fixed edited clip or a downloadable branded scene file.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Limitations vs brand-ai</summary>
+            <div class="panel-body">
+              <ul>
+                <li><strong>Cannot load our meshes</strong>; appearance is model-generated, so product IP detail is not under our control.</li>
+                <li>Motion depends on <strong>the user’s real-time input</strong> (keyboard and text prompts) and <strong>the world model’s rules</strong> — a clear gap versus our verb language.</li>
+                <li><strong>Object consistency</strong> is expected to be weak.</li>
+                <li>No exportable, editable product scene we can drive for <strong>consistent branded video</strong>.</li>
+                <li>Photoreal SKU plus verb-locked camera/object paths would need <strong>custom</strong> bridging (if ever offered) — not current Genie 4.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- Project Genie -->
+      <article class="product page" id="project-genie" data-page="project-genie">
+        <header class="product-head">
+          <h2>Project Genie</h2>
+          <p class="sub">Consumer app built on Genie (US Google AI Ultra; Genie 3–era brief: ~60s sessions; Genie 4 intended to power newer tiers).</p>
+        </header>
+        <div class="accordion">
+
+          <details open>
+            <summary>Demo</summary>
+            <div class="panel-body">
+              <p class="demo-links">
+                <a href="https://www.youtube.com/watch?v=EDp4IoAUsXY" target="_blank" rel="noopener">Watch on YouTube</a>
+                · <a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/genie-4-now-available-project-genie/" target="_blank" rel="noopener">Google blog</a>
+              </p>
+              <div class="demo-embed">
+                <iframe src="https://www.youtube.com/embed/EDp4IoAUsXY" title="Project Genie demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <p class="demo-local">Also on GCS: <a href="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_videos/multiworlds_1920x1080_upsampled.mp4" target="_blank" rel="noopener">multiworlds 1080p</a></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Input &amp; Output</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Input (type &amp; quantity)</h3>
+                  <div class="inner">
+                    <table>
+                      <thead><tr><th></th><th>Type</th><th>Quantity / notes</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mark-ok">✅</td><td><strong>Text / in-app prompts</strong></td><td>User prompts to create and steer experiences.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Interactive controls</strong></td><td>Real-time session input (same family as Genie).</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Our / user-supplied 3D models</strong></td><td>Not supported.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Multi-angle product image packs (brand pipeline)</strong></td><td>Not a Merchant-style stills→spin input; not brand-ai mesh/render ingest.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Video</strong></td><td>Not supported as a structured reference input.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Verbs / motion scripts / camera paths</strong></td><td>No verb API; motion = live play.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Output</h3>
+                  <div class="inner">
+                    <ul>
+                      <li>Short <strong>interactive</strong> Genie sessions for subscribers (historically short; Genie 4 aims for longer consistency in the underlying model).</li>
+                      <li>A consumer experience wrapper — not a Blender file, mesh package, or verb-driven render-farm job.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Feature &amp; Usage</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Feature</h3>
+                  <div class="inner">
+                    <p>Puts Genie-class <strong>explorable worlds</strong> in a consumer Ultra product so users can try AI worlds without a research stack. Functionally a <strong>front door</strong> to Genie — not a separate 3D layout or video-consistency engine.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Usage</h3>
+                  <div class="inner">
+                    <p>A subscriber opens the Ultra app and prompts to create or steer an AI world, then plays a short interactive session with on-screen / real-time controls — the same interaction family as Genie underneath. There is no mesh upload, verb script, or render-farm job; the “product” is the live session itself. Nothing is exported as Blender files, editable meshes, or production-ready brand video.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Limitations vs brand-ai</summary>
+            <div class="panel-body">
+              <ul>
+                <li>Same structural gaps as Genie 4: <strong>no mesh ingest</strong>, <strong>no verb API</strong>, motion = live play.</li>
+                <li>Session and access constraints (Ultra, region) make it a weak production dependency for our chains.</li>
+                <li>Cannot reliably map “client product 3D → verb → consistent camera/object video”; that would need bespoke integration and photoreal/verb features the app does not expose.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- Pillowfort -->
+      <article class="product page" id="pillowfort" data-page="pillowfort">
+        <header class="product-head">
+          <h2>Pillowfort</h2>
+          <p class="sub">Google Labs experiment (launched Dec 2026 per brief): idea → playable 2D/3D games on Gemini.</p>
+        </header>
+        <div class="accordion">
+
+          <details open>
+            <summary>Demo</summary>
+            <div class="panel-body">
+              <p class="demo-links">
+                <a href="https://www.youtube.com/watch?v=3Jp1vckrxhs" target="_blank" rel="noopener">Watch on YouTube</a>
+                · <a href="https://blog.google/innovation-and-ai/models-and-research/google-labs/try-pillowfort/" target="_blank" rel="noopener">Google Labs blog</a>
+              </p>
+              <div class="demo-embed">
+                <iframe src="https://www.youtube.com/embed/3Jp1vckrxhs" title="Pillowfort demo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+              </div>
+              <p class="demo-local">Also on GCS: <a href="https://storage.googleapis.com/gweb-uniblog-publish-prod/original_videos/compressed_02_prism_garden_1080p_1.mp4" target="_blank" rel="noopener">prism garden 1080p</a></p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Input &amp; Output</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Input (type &amp; quantity)</h3>
+                  <div class="inner">
+                    <table>
+                      <thead><tr><th></th><th>Type</th><th>Quantity / notes</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mark-ok">✅</td><td><strong>Text</strong></td><td>Game idea / instructions.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Sketch / drawing</strong></td><td>Hand-drawn sketch as a starting point.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Reference images</strong></td><td>Supported (style / object hints); no documented large multi-ref quota like video models.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>Existing game (remix)</strong></td><td>Start from someone else’s game.</td></tr>
+                        <tr><td class="mark-ok">✅</td><td><strong>In-session edit gestures</strong></td><td>Pause → <strong>circle</strong>, sketch on, or pin a comment on an object.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Our / user-supplied 3D models</strong></td><td>Not accepted as production mesh ingest.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Video</strong></td><td>Not a primary generation input.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Verbs / motion scripts / camera paths</strong></td><td>Motion is game control, not verb-driven takes.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Output</h3>
+                  <div class="inner">
+                    <ul>
+                      <li><strong>Playable</strong> 2D/3D game-like experiences; multiplayer co-edit; share link / remix / <strong>ZIP</strong> export.</li>
+                      <li>Demo look is typically <strong>stylized / cartoon</strong>, not catalog photoreal.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Feature &amp; Usage</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Feature</h3>
+                  <div class="inner">
+                    <p>Lowers the bar to <strong>make and iterate small games</strong> with generative help and spatial “point at the thing” edits. A social, experimental Labs product — not shopping video or DCC layout.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Usage</h3>
+                  <div class="inner">
+                    <p>The user describes a game idea in text, or starts from a hand-drawn sketch, reference images, or someone else’s shared game. Gemini helps turn that into a playable 2D/3D experience. In session they can pause, circle or sketch on an object, or pin a comment so the system edits that part. Friends can co-edit; when done, they share a link, remix, or download a ZIP. The usual look is stylized or cartoon — built for quick games, not photoreal catalog product video.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Limitations vs brand-ai</summary>
+            <div class="panel-body">
+              <ul>
+                <li><strong>No mesh input</strong> — ZIP/game export is not a consistent product render under our motion graph.</li>
+                <li>Reference <strong>stills</strong> may loosely evoke a pose or product, but demos are <strong>not</strong> photoreal, SKU-faithful, or identity-locked video.</li>
+                <li>The motion model is <strong>game controls</strong>, not verb-driven object/camera takes for ads.</li>
+                <li>Hooking Pillowfort into our chains would need <strong>custom</strong> work (realism + verb/camera bridge); consistency and verb control remain well beyond the Labs surface.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- Google Shopping -->
+      <article class="product page" id="google-shopping" data-page="google-shopping">
+        <header class="product-head">
+          <h2>Google Shopping</h2>
+          <p class="sub">Merchant / Search shopping feature; research “3D shoppable products” line culminating in Veo-finetuned 360° spins.</p>
+        </header>
+        <div class="accordion">
+
+          <details open>
+            <summary>Demo</summary>
+            <div class="panel-body">
+              <p class="demo-links">
+                <a href="https://research.google/blog/bringing-3d-shoppable-products-online-with-generative-ai/" target="_blank" rel="noopener">Google Research blog</a>
+                · <a href="https://storage.googleapis.com/gweb-research2023-media/media/3dGenAI4_ThirdGen.mp4" target="_blank" rel="noopener">Veo-era 360 spin (MP4)</a>
+                · <a href="https://storage.googleapis.com/gweb-research2023-media/media/product_collage_borderless.mp4" target="_blank" rel="noopener">product collage (MP4)</a>
+              </p>
+              <div class="demo-embed">
+                <video controls preload="metadata" src="https://storage.googleapis.com/gweb-research2023-media/media/3dGenAI4_ThirdGen.mp4"></video>
+              </div>
+              <p class="demo-local">Hosted on Google Research GCS (not in this repo).</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>Input &amp; Output</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Input (type &amp; quantity)</h3>
+                  <div class="inner">
+                    <table>
+                      <thead><tr><th></th><th>Type</th><th>Quantity / notes</th></tr></thead>
+                      <tbody>
+                        <tr><td class="mark-ok">✅</td><td><strong>Product stills (multi-angle)</strong></td><td><strong>Few photos</strong>: research ~<strong>1–3</strong> for Veo-gen spins; Merchant Center often <strong>≥5</strong> (front / back / left / right / top) for 180°/360° spins.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Text prompts (creative direction)</strong></td><td>Not used to author arbitrary motion; Google auto-builds the spin.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Verbs / motion scripts / camera paths</strong></td><td>Not merchant-controllable; fixed spin paradigm only.</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Our 3D models as AI-spin generator input</strong></td><td>The AI spin path does <strong>not</strong> take mesh as generator input; spin assets are <strong>not</strong> downloadable meshes. (Separate merchant <strong>GLB/glTF</strong> upload is for true 3D/AR, not this AI spin pipeline.)</td></tr>
+                        <tr><td class="mark-bad">❌</td><td><strong>Video</strong></td><td>Not an input for building the spin.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Output</h3>
+                  <div class="inner">
+                    <ul>
+                      <li>An interactive <strong>180° / 360° product spin</strong> on Google surfaces (“generated by Google”).</li>
+                      <li><strong>No downloadable mesh</strong> from the AI spin pipeline; not a general action video (unbox, stretch, multi-object play, etc.).</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Feature &amp; Usage</summary>
+            <div class="panel-body">
+              <div class="row-2">
+                <div class="half">
+                  <h3>Feature</h3>
+                  <div class="inner">
+                    <p>Cheap, scalable <strong>“pick up and turn the product”</strong> web shopping UX from stills, using generative novel-view / Veo-finetuned spin video under the hood. Optimized for browse-and-inspect, not campaign storytelling.</p>
+                  </div>
+                </div>
+                <div class="half">
+                  <h3>Usage</h3>
+                  <div class="inner">
+                    <p>The merchant uploads a small set of product stills from different angles (similar to packshots in our chain; research paths may use ~1–3 images, while Merchant Center often wants ≥5: front, back, left, right, top). Google automatically builds an interactive 180°/360° spin — there is no creative text prompt or custom verb/camera script to author the motion. Shoppers on Google can drag or spin the product as if picking it up to inspect it. The AI spin path does not return a downloadable mesh; a separate GLB/glTF upload (true 3D/AR) is a different merchant path.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details>
+            <summary>Limitations vs brand-ai</summary>
+            <div class="panel-body">
+              <ul>
+                <li><strong>Only the fixed spin paradigm</strong> — our stacks already cover simple rotation; little gain for verb-rich motion.</li>
+                <li><strong>Cannot input motion conditions</strong> (verbs, lens moves, articulated object action); quality levers are mostly <strong>photo coverage and quality</strong>.</li>
+                <li><strong>Does not ingest our 3D models</strong> into the AI spin generator; cannot match the fidelity and control of rendering our own mesh.</li>
+                <li>Does not solve <strong>cross-shot identity and motion consistency</strong> for verb-driven brand video — the wrong product category for that problem.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </article>
+
+      <!-- Summary -->
+      <article class="product page" id="summary" data-page="summary">
+        <header class="product-head">
+          <h2>Cross-cutting summary (brand-ai)</h2>
+        </header>
+        <div class="accordion">
+          <details open>
+            <summary>Comparison table &amp; bottom line</summary>
+            <div class="panel-body">
+              <div class="summary-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Need</th>
+                      <th>SceneCraft</th>
+                      <th>Genie 4</th>
+                      <th>Project Genie</th>
+                      <th>Pillowfort</th>
+                      <th>Google Shopping</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Ingest our 3D models</td>
+                      <td>No (library retrieve)</td>
+                      <td>No</td>
+                      <td>No</td>
+                      <td>No</td>
+                      <td>No (stills → spin)</td>
+                    </tr>
+                    <tr>
+                      <td>Use renders as controlled refs for verb video</td>
+                      <td>Indirect only</td>
+                      <td>Weak / exploratory</td>
+                      <td>Weak</td>
+                      <td>Stylized stills maybe</td>
+                      <td>Spins only</td>
+                    </tr>
+                    <tr>
+                      <td>Verb-drive camera / objects</td>
+                      <td>No (static layout)</td>
+                      <td>No (live play)</td>
+                      <td>No</td>
+                      <td>No (game input)</td>
+                      <td>No (auto spin)</td>
+                    </tr>
+                    <tr>
+                      <td>Consistent product video out</td>
+                      <td>Not native</td>
+                      <td>Interactive world, not ads</td>
+                      <td>Same</td>
+                      <td>Game, not ads</td>
+                      <td>360 spin only</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="bottom-line">
+                <strong>Bottom line:</strong> These projects help with <strong>spatial layout</strong> (SceneCraft), <strong>interactive worlds/games</strong> (Genie / Pillowfort), or <strong>shopping spins</strong> (Shopping). For brand-ai they are not ready-made tools: they do not take our 3D models as input and lack direct control via our verb language. They may still be worth integrating into our chains, but that likely needs <strong>custom development</strong> — or at least richer APIs for us to connect. The target loop — <strong>our meshes or faithful renders + verbs → consistent camera/object motion video</strong> — expects <strong>custom work</strong> (or other stacks), not an off-the-shelf Google 3D plug-in.
+              </div>
+              <h3 style="margin:1.25rem 0 0.5rem;font-size:1rem;">Suggestions</h3>
+              <h4 style="margin:0.75rem 0 0.35rem;font-size:0.92rem;">Genie 4 / Genie 3 / Project Genie / Pillowfort</h4>
+              <ol>
+                <li>Keyboard arrow-key control: expose a matching semantic-prompt API as a camera-verb interface.</li>
+                <li>Prompts: provide an API to connect pose-verb and similar action verbs.</li>
+                <li>Accept 3D models (GLB) as references.</li>
+              </ol>
+              <h4 style="margin:0.75rem 0 0.35rem;font-size:0.92rem;">SceneCraft</h4>
+              <ol>
+                <li>Support analysis of spatial-relation changes in dynamic scenes.</li>
+                <li>Allow specified 3D models as inputs to the spatial-relation analysis.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+      </article>
+</div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ClawBench FileViewer loads HTML via iframe srcdoc (about:srcdoc).
+     * Relative media URLs then resolve against the ClawBench SPA origin
+     * (e.g. https://host/assets/...), not against this file's docs/ folder —
+     * so the flowchart SVG and local videos 404. Rewrite to /api/local-file/?path=.
+     */
+    (function () {
+      const DOCS_DIR = "F:/projects/google-byteplus/html/google-projects-review/";
+      const inSrcdoc =
+        location.href === "about:srcdoc" ||
+        location.protocol === "about:" ||
+        (typeof location.pathname === "string" && location.pathname === "srcdoc");
+
+      function resolveFs(rel) {
+        try {
+          const u = new URL(rel, "file:///" + DOCS_DIR);
+          let p = decodeURIComponent(u.pathname || "");
+          if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
+          return p.replace(/\//g, "\\");
+        } catch (_) {
+          return null;
+        }
+      }
+
+      window.gbMediaUrl = function (rel) {
+        if (!rel || /^(https?:|data:|blob:|\/api\/local-file)/i.test(rel)) return rel;
+        if (!inSrcdoc) return rel;
+        const abs = resolveFs(rel);
+        if (!abs) return rel;
+        return "/api/local-file/?" + new URLSearchParams({ path: abs }).toString();
+      };
+
+      if (inSrcdoc) {
+        document.querySelectorAll("img[src], video[src], video[poster], source[src]").forEach((el) => {
+          ["src", "poster"].forEach((attr) => {
+            const v = el.getAttribute(attr);
+            if (!v) return;
+            const next = window.gbMediaUrl(v);
+            if (next !== v) el.setAttribute(attr, next);
+          });
+        });
+      }
+    })();
+
+    (function () {
+      const buttons = [...document.querySelectorAll("#toc-nav button[data-page]")];
+      const pages = [...document.querySelectorAll(".page[data-page]")];
+      const main = document.querySelector(".main");
+
+      function showPage(id) {
+        pages.forEach((p) => {
+          p.classList.toggle("is-active", p.dataset.page === id);
+        });
+        buttons.forEach((b) => {
+          b.classList.toggle("active", b.dataset.page === id);
+        });
+        if (main) main.scrollTop = 0;
+        try {
+          history.replaceState(null, "", "#" + id);
+        } catch (_) {}
+      }
+
+      buttons.forEach((b) => {
+        b.addEventListener("click", () => showPage(b.dataset.page));
+      });
+
+      const fromHash = (location.hash || "").replace(/^#/, "");
+      const valid = pages.some((p) => p.dataset.page === fromHash);
+      showPage(valid ? fromHash : "overview");
+    })();
+
+    (function () {
+      const media = window.gbMediaUrl || ((u) => u);
+      const base = "slides/";
+      const slides = [
+        "01_51H5ue3p9px7SXkI.png",
+        "02_na4KUyb2d2tDpoRQ.png",
+        "03_tSWhVog4DhEidiOf.png",
+        "04_CBPM3odFKZlHu4Gp.png",
+        "05_gcG6EKd5m5L7c7py.png",
+        "06_3Ghd7osFP0Mus06i.png",
+        "07_VeIwOW2MqZ5HfF0F.png",
+        "08_0MdnSyKNLYj6I1Xd.png",
+        "09_wtgAJLHAmVEIDON1.png",
+        "10_KnME6Ss0dYuef8fl.png",
+        "11_8OIZCYVWlKouHN7c.png",
+        "12_kZ2EO2LcrsaRX8rJ.png",
+        "13_yR97hdBNPy9tq39d.png",
+        "14_BihVyR5Bu6XtjrOI.png",
+        "15_yBnGGDZwofBEvcJI.png",
+        "16_BFKI40KBR5PehZOd.png",
+        "17_VYn4PIKctu8DBJyi.png",
+        "18_s7Y6BBlgMbgxkbsq.png",
+        "19_Za1DkgtRABDmuRCn.png",
+        "20_7KVzr3TPJaOA2UVr.png",
+        "21_Q9NaWsmgMql1jdy2.png",
+        "23_vVsFUGvhEilVZgIe.png",
+        "24_aWYWbViPXNJmSOTX.png"
+      ].map((name) => media(base + name));
+
+      const img = document.getElementById("sc-slide-img");
+      const idxEl = document.getElementById("sc-slide-idx");
+      const prev = document.getElementById("sc-prev");
+      const next = document.getElementById("sc-next");
+      if (!img || !idxEl || !prev || !next) return;
+
+      let i = 0;
+      function show(n) {
+        i = Math.max(0, Math.min(slides.length - 1, n));
+        img.src = slides[i];
+        idxEl.textContent = (i + 1) + " / " + slides.length;
+      }
+      prev.addEventListener("click", () => show(i - 1));
+      next.addEventListener("click", () => show(i + 1));
+      show(0);
+    })();
+
+</script>
+</body>
+</html>
