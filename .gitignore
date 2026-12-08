@@ -1,4 +1,5 @@
-*.mp4
+﻿*.mp4
 *.webm
 .DS_Store
-_build_publish.py
+.env
+_*.py
